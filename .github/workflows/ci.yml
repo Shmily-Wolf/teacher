@@ -1,0 +1,54 @@
+name: Check and deploy Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check JavaScript and assemble static site
+        run: |
+          set -euo pipefail
+          find src vendor -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          mkdir _site
+          cp -R index.html assets src vendor _site/
+          cd _site
+          for file in index.html assets/brand/starclass.svg src/styles/main.css \
+            src/data/lessons.js src/library.js src/scene/{sky,main,book,halo}.js \
+            vendor/three/{three.module.min.js,LICENSE}; do
+            test -s "$file" || { echo "::error::Missing or empty file: $file"; exit 1; }
+          done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: deployment
+        uses: actions/deploy-pages@v5

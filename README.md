@@ -17,5 +17,6 @@
 - src/scene/halo.js — GLSL 光带与粒子轨道
 - vendor/three/ — Three.js r170 及 MIT 许可证
 
-GitHub Pages 从 master 分支根目录自动发布。推送后在仓库 Actions 中检查 Pages 构建状态。
+## 自动部署
 
+推送至 `master` 时，[GitHub Actions](https://github.com/Shmily-Wolf/teacher/actions/workflows/ci.yml) 自动运行 `.github/workflows/ci.yml`。工作流检查 JavaScript 语法和必要文件，仅打包 `index.html`、`assets/`、`src/` 和 `vendor/`，检查通过后部署到 GitHub Pages。也可以在 Actions 页面选择 master 手动运行。
