@@ -11,7 +11,7 @@ export function start(canvas){
   camera.position.set(0,7,12)
   camera.lookAt(0,0,0)
   const {book,turn}=createBook()
-  const {root,time}=createHalo()
+  const {root,time,scale}=createHalo()
   world.add(book,root)
   world.add(new T.HemisphereLight(0xfff4eb,0x87adff,1.02))
   const sun=new T.DirectionalLight(0xffeed0,1.55)
@@ -33,6 +33,7 @@ export function start(canvas){
       size=width
       renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
       renderer.setSize(width,width,false)
+      scale.value=Math.min(1.55,renderer.getPixelRatio()*Math.max(.78,s))
       canvas.style.width=width+"px"
     }
     const phase=Math.min(1,(t+1.12)%6/3.85)
@@ -40,8 +41,10 @@ export function start(canvas){
     book.rotation.set(.093+.056*y,.29+x*.16,-.07+.024*Math.sin(t))
     book.position.y=.1+.085*Math.sin(t*.92)
     gleam.intensity=1.12+.22*Math.sin(2*t)
+    root.rotation.y=x*.09; root.rotation.x=-.15+y*.04
     time.value=t
     renderer.render(world,camera)
   }
 }
+
 

@@ -24,13 +24,13 @@ export function createHalo(){
         float delta=abs(q-3.32);
         float band=exp(-delta*6.);
         float broad=exp(-delta*2.7);
-        float lane=floor(q*112.);
+        float lane=floor(r*72.);
         float theta=a+time*(.21+hash(lane)*.4)/r*3.;
         float streak=pow(.5+.5*sin(3.*theta+lane*31.),4.);
         float grain=hash(lane+2.)*streak;
-        float silk=.5+.5*sin(q*205.+sin(4.*a+time)*1.2);
+        float silk=.5+.5*exp(-55.*fwidth(q))*sin(q*166.+sin(4.*a+time)*1.2);
         float light=.68+.32*cos(a*2.+time*.55);
-        float power=light*(band*(.56+silk*.42)+broad*(grain*3.+.12));
+        float power=light*(band*(.44+silk*.29)+broad*(grain*1.5+.12));
         power+=exp(-delta*72.)*(1.1+.6*sin(3.*a+time));
         power+=exp(-abs(delta-.36)*165.)*.49;
         power+=exp(-abs(delta-.66)*205.)*.24;
@@ -43,29 +43,66 @@ export function createHalo(){
   root.add(disk)
   root.rotation.x=-.15; root.rotation.z=.24
   root.position.y=-.29
+  // Separate the thin orbital stream from the diffuse envelope and rising embers.
   const geo=new T.BufferGeometry(), xyz=[]
-  for(let i=0;i<4300;i++){
-    const a=Math.random()*6.283,r=3.32+(Math.random()+Math.random()-1)*1.47
-    xyz.push(Math.cos(a)*r,(Math.random()-.5)**3*2,Math.sin(a)*r)
+  for(let i=0;i<3600;i++){
+    xyz.push(Math.random(),Math.random(),Math.random())
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  const scale={value:1}
   const sparks=new T.Points(geo,new T.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{time},
-    vertexShader:`uniform float time;
-    varying float shine;
-    void main(){
-      float a=time*.94/length(position);
-      vec3 p=position;
-      p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
-      shine=.5+.5*sin(2.*time+position.x*214.);
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-      gl_PointSize=1.+3.*shine*shine;
-    }`,
-    fragmentShader:`varying float shine;
-    void main(){gl_FragColor=vec4(vec3(1.,.68,.28)*shine*pow(max(0.,1.-length(gl_PointCoord-.5)*2.),2.),0.);}`
+    transparent:true,depthWrite:false,blending:T.CustomBlending,
+    blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{time,scale},
+    vertexShader:`
+      uniform float time,scale;
+      varying vec3 radiance;
+      varying vec2 axis;
+      varying float stretch;
+      void main(){
+        float seed=position.x, size=position.y, phase=position.z;
+        float radius=2.48+1.92*seed;
+        float a=phase*6.283185+time*(.22+1.1/radius);
+        float height=sin(phase*995.)*(seed<.53?.38:.94)+.13*sin(3.*a+seed*72.);
+        vec3 p=vec3(cos(a)*radius,height,sin(a)*radius);
+        vec3 tangent=vec3(-sin(a),0.,cos(a));
+        float intensity=.72+.28*sin(time*2.1+phase*701.);
+        float hero=pow(size,8.);
+        stretch=1.+hero*2.8;
+        vec3 tint=mix(vec3(1.,.49,.12),vec3(1.,.89,.59),size);
+        if(seed<.12){
+          float u=fract(phase+time*(.09+.06*size));
+          p=vec3(sin(seed*878.)*(.38+u*1.72)+.18*sin(time+phase*28.),.55+u*3.35,cos(seed*711.)*.83);
+          tangent=vec3(.2,1.,0.);
+          intensity*=smoothstep(0.,.14,u)*(1.-smoothstep(.58,1.,u));
+          stretch=1.16;
+        }else if(seed>.86){
+          tint=vec3(.31,.53,.85);
+          stretch=1.;
+          p.y*=1.76;
+        }
+        vec4 view=modelViewMatrix*vec4(p,1.);
+        vec4 clip=projectionMatrix*view;
+        vec4 dir=projectionMatrix*modelViewMatrix*vec4(tangent,0.);
+        axis=normalize(dir.xy*clip.w-clip.xy*dir.w);
+        gl_Position=clip;
+        gl_PointSize=clamp(scale*(4.+size*4.+hero*19.)*14./(-view.z),2.,44.);
+        radiance=tint*intensity*(1.-smoothstep(.90,1.,max(abs(clip.x),abs(clip.y))/clip.w))*(.62+size*.83);
+      }`,
+    fragmentShader:`
+      varying vec3 radiance;
+      varying vec2 axis;
+      varying float stretch;
+      void main(){
+        vec2 p=(gl_PointCoord-.5)*vec2(2.,-2.);
+        float u=dot(axis,p),v=dot(vec2(-axis.y,axis.x),p);
+        float r=u*u+v*v*stretch*stretch;
+        float core=exp(-r*19.);
+        float mist=exp(-r*4.)*.31+exp(-dot(p,p)*5.)*.09;
+        gl_FragColor=vec4(radiance*(core+mist),0.);
+      }`
   }))
+  sparks.frustumCulled=false
+  sparks.renderOrder=2
   root.add(sparks)
-  return {root,time}
+  return {root,time,scale}
 }
-
-

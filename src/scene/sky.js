@@ -104,7 +104,15 @@ function label(){pauseBtn.textContent=stopped?'▶':'Ⅱ';pauseBtn.setAttribute(
 pauseBtn.onclick=()=>{stopped=!stopped;label()}
 addEventListener('pointermove',e=>{mx=e.clientX/w-.5;my=e.clientY/h-.5})
 function frame(now){
- if(!stopped&&scrollY<h&&now-last>15){t+=Math.min(.065,(now-last)/1000);last=now;px+=(mx-px)*.07;py+=(my-py)*.07;draw()}
+  const dt=Math.min(.05,(now-last)/1000)
+ last=now
+ if(!stopped&&scrollY<h&&!document.hidden){
+   const follow=1-Math.exp(-4.4*dt)
+   t+=dt
+   px+=(mx-px)*follow
+   py+=(my-py)*follow
+   draw()
+ }
  requestAnimationFrame(frame)
 }
 addEventListener('resize',resize);resize();label();requestAnimationFrame(frame)
@@ -118,4 +126,5 @@ import('./main.js').then(({start})=>{
  render3D=render
  draw()
 }).catch(error=>{target.hidden=true;console.warn('Canvas fallback',error)})
+
 
