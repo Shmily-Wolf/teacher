@@ -1,12 +1,19 @@
-/* Static starlight keeps the library quiet while the hero is offscreen. */
+/* Keep one viewport-sized star field behind both sections. */
 @media screen {
-body{background:#040a1b;color:#f4f7ff}
-#home:after{content:"";position:absolute;inset:88% 0 0;background:linear-gradient(transparent,#040a1b);pointer-events:none;z-index:-1}
+body{background:#040a1b;color:#f4f7ff;isolation:isolate}
+#sky{position:fixed;pointer-events:none}
+#home{background:transparent}
+#scene{mask-image:linear-gradient(black 92%,transparent)}
+/* Fade the additive glow before the square WebGL viewport clips it. */
+#webgl{
+ mask-image:linear-gradient(to right,transparent,black 12%,black 88%,transparent),
+            linear-gradient(to bottom,transparent,black 9%,black 91%,transparent);
+ mask-composite:intersect;
+}
 #library{
  position:relative;isolation:isolate;padding:clamp(48px,7vw,106px) 8% 120px;
- background:radial-gradient(ellipse at 86% 32%,#193a763d,transparent 53%),radial-gradient(ellipse at 0 66%,#173f7733,transparent 50%),#040a1b;
 }
-#library:before,#cards button:before{
+#cards button:before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
  background:radial-gradient(1px 1px at 30% 35%,#bddcff,transparent) 0 0/83px 113px,
  radial-gradient(1.5px 1.5px at 60% 17%,#99c5ffab,transparent) 0 0/177px 133px,
