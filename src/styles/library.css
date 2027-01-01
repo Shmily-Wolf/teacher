@@ -56,3 +56,20 @@ dialog button{margin:3px 0}
 @media(max-width:680px){#library{padding:44px 6% 72px}#cards{grid-template-columns:1fr;gap:14px}#cards button{padding:22px}#filters{gap:7px}#filters button,dialog button,#download{padding:7px 12px;font-size:13px}#cards b:after{top:calc(18% + 5.5vw)}dialog{padding:20px}}
 @media(prefers-reduced-motion:reduce){#cards button:hover{transform:none}}
 }
+
+@media screen {
+ #cards button.has-planet:after,#cards .has-planet b:after{display:none}
+ #cards button canvas{
+   position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);
+   z-index:0;pointer-events:none;width:36%;height:auto;max-width:168px;
+   filter:drop-shadow(0 0 9px color-mix(in srgb,var(--planet) 40%,transparent));
+   transition:filter .38s ease
+ }
+ #cards .has-planet b{max-width:72%}
+ #cards button:is(:hover,:focus-visible) canvas{
+   filter:drop-shadow(0 0 15px color-mix(in srgb,var(--planet) 70%,transparent))
+ }
+ #cards button{transition:transform .4s cubic-bezier(.2,.7,.3,1),border-color .35s,box-shadow .35s}
+ #cards button:is(:hover,:focus-visible){box-shadow:0 12px 35px #01091799,inset 0 0 26px #649cff13}
+ @media(prefers-reduced-motion:reduce){#cards button,#cards button canvas{transition:none}}
+}
