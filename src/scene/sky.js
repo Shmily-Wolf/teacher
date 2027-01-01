@@ -1,3 +1,4 @@
+let render3D
 const sky=document.querySelector('#sky'),scene=document.querySelector('#scene'),pauseBtn=document.querySelector('#pause')
 let c=sky.getContext('2d'),w,h,x,y,s,d,seed=73,t=0,mx=0,my=0,px=0,py=0
 const rand=()=> (seed=seed*16807%2147483647)/2147483647, {sin,cos,PI}=Math
@@ -58,7 +59,7 @@ function draw(){
  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h)
  c.translate(x+px*10,y+py*9);c.scale(s,s);seed=95
  c.globalCompositeOperation='lighter'
- glow(0,-30,370,'#ff8a3466');glow(0,-70,190,'#ff9f49aa')
+ glow(0,-30,370,'#ff8a3488');glow(0,-70,190,'#ff9f49aa')
  function orbit(front){
  c.save();c.rotate(-.225);c.translate(0,30)
  for(let i=0;i<158;i++){
@@ -74,6 +75,7 @@ function draw(){
  }
  c.restore()
  }
+ if(render3D){render3D(t,s,px,py)}else{
  orbit(false)
  c.save();c.translate(0,7*sin(t*.85));c.rotate(.055+px*.045)
  c.globalCompositeOperation='source-over'
@@ -91,9 +93,9 @@ function draw(){
  c.globalAlpha=1-v;c.fillStyle='#ffe299';c.fillRect(a,b,2,2)
  if(i%7===0)glow(a,b,10,'#ffaa44')
  }
- c.restore();orbit(true)
- star(-280,153,19);star(306,-76,13);star(-196,-221,21)
- ;[['π',-252,-128,46],['E = mc²',56,-223,32],['∑',-83,-191,39],['A',240,-159,32],['诗',-299,4,29],['∞',183,221,44],['∫',-155,226,37],['⚛',274,108,46]].forEach(([str,a,b,r],i)=>{
+ c.restore();orbit(true)}
+ star(-269,145,24);star(306,-76,13);star(-196,-221,21)
+ ;[['π',-252,-128,46],['E = mc²',104,-263,32],['∑',-111,-229,39],['A',240,-159,32],['诗',-299,4,29],['∞',195,226,44],['∫',-141,282,37],['⚛',274,108,46]].forEach(([str,a,b,r],i)=>{
  c.save();c.translate(a+6*cos(t*.6+i),b+9*sin(t*.72+i));c.rotate(.18*sin(i*5+t*.3));c.fillStyle=i%2?'#ffcf82':'#aecfff';c.shadowColor=c.fillStyle;c.shadowBlur=15;c.font='italic '+r+'px Georgia,serif';c.fillText(str,0,0);c.restore()
  })
 }
@@ -106,4 +108,14 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 addEventListener('resize',resize);resize();label();requestAnimationFrame(frame)
+
+
+const target=document.querySelector('#webgl')
+target.addEventListener('webglcontextlost',()=>{render3D=null;target.hidden=true;draw()})
+import('./main.js').then(({start})=>{
+ const render=start(target)
+ render(t,s,px,py)
+ render3D=render
+ draw()
+}).catch(error=>{target.hidden=true;console.warn('Canvas fallback',error)})
 
